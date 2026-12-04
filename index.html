@@ -171,7 +171,7 @@ details.psg summary{cursor:pointer;color:var(--blue2);font-weight:600;margin-bot
 <main id="app"></main>
 <div class="modal" id="modal"><div class="box"><h3 id="mT"></h3><p id="mP"></p><div class="nav"><button class="btn" id="mNo">Kembali</button><button class="btn p" id="mYes">Kumpulkan</button></div></div></div>
 
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>')</script>
 <script src="data.js"></script>
 <script src="data2.js"></script>
 <script src="data3.js"></script>
@@ -366,7 +366,7 @@ function packs(k){cur=k;stopT();done=true;homeBtn.hidden=false;homeBtn.textConte
   <div class="menu">${SUB[k].packs.map((p,i)=>{const rs=RES.filter(r=>r.subj===k&&r.pack===i),last=rs[rs.length-1],best=rs.length?Math.max(...rs.map(r=>r.skor)):null;
     return `<button class="mcard" data-p="${i}"><span class="ic">${i+1}</span><b>${p.n}</b><small>${p.d} · ${p.data.qs.length} soal · 75 menit</small>${last?`<span class="last">Terakhir ${num(last.skor)} · terbaik ${num(best)} · ${rs.length}× dikerjakan</span>`:'<small>Belum dikerjakan</small>'}<span class="go">${last?'Kerjakan lagi':'Mulai kerjakan'} →</span></button>`}).join('')}</div>`;
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>start(k,+b.dataset.p));scrollTo(0,0)}
-function needImg(p,cb){const n=p.im;if(!n||LOADED[n]){cb();return}app.innerHTML='<p class="note" style="text-align:center;padding:40px 0">Memuat gambar soal…</p>';const sc=document.createElement('script');sc.src='imgs/'+n+'.js';sc.onload=sc.onerror=()=>{LOADED[n]=1;cb()};document.head.appendChild(sc)}
+function needImg(p,cb){const n=p.im;if(!n||LOADED[n]){cb();return}app.innerHTML='<p class="note" style="text-align:center;padding:40px 0">Memuat gambar soal…</p>';const load=(src,fb)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>{LOADED[n]=1;cb()};sc.onerror=()=>{if(fb)load(fb);else{LOADED[n]=1;cb()}};document.head.appendChild(sc)};load('imgs/'+n+'.js',n+'.js')}
 function start(k,p){needImg(SUB[k].packs[p],()=>start2(k,p))}
 function start2(k,p){cur=k;pk=p;const qs=D().qs;ans=qs.map(blank);idx=0;done=false;filt='all';homeBtn.hidden=false;homeBtn.textContent='← Daftar paket';ttl.textContent=PN();startT();render()}
 
