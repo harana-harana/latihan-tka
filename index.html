@@ -143,6 +143,15 @@ details.psg summary{cursor:pointer;color:var(--blue2);font-weight:600;margin-bot
 .pbar{display:block;height:7px;background:var(--line);border-radius:9px;overflow:hidden}.pbar i{display:block;height:100%}
 .lnk{background:none;border:0;padding:0;color:var(--blue2);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}.srt{cursor:pointer;user-select:none}.srt:hover{color:var(--ink)}.top nav button[hidden]{display:none}
 .saved{font-size:14px;margin-top:10px!important}
+.flist{display:grid;gap:14px;margin-top:16px}
+.fcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
+.fcard .fh{display:flex;gap:12px;align-items:center}.fcard .fh small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.fcard .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;flex:none}
+.fst{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}.fst span{padding:4px 10px;border-radius:999px;background:var(--bg)}
+.fst .s0{background:var(--nobg);color:var(--no)}.fst .s1{background:var(--okbg);color:var(--ok)}.fst .s2{background:light-dark(#fff4d0,#3a3010);color:light-dark(#7a5a00,#ffd86b)}
+.fnums{display:flex;gap:6px;flex-wrap:wrap}.fnums span{min-width:30px;height:30px;padding:0 6px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:600}
+.fnums .l{background:var(--no);color:#fff}.fnums .d{background:var(--okbg);color:var(--ok);text-decoration:line-through}
+
 .dhead{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .dhead h2{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.15}.mute{color:var(--mute);margin:2px 0 0}
 .fil{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -167,7 +176,7 @@ details.psg summary{cursor:pointer;color:var(--blue2);font-weight:600;margin-bot
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><h1 id="ttl">Latihan TKA SD/MI 2026</h1><button class="home" id="homeBtn" hidden>← Daftar mapel</button><nav id="nav" hidden><button data-v="home">Beranda</button><button data-v="lat">Latihan Soal</button><button data-v="dash">Dashboard</button><button data-v="adm" id="navAdm" hidden>Rekap Admin</button><span id="who"></span><button id="out">Keluar</button></nav></div></header>
+<header class="top"><div class="in"><h1 id="ttl">Latihan TKA SD/MI 2026</h1><button class="home" id="homeBtn" hidden>← Daftar mapel</button><nav id="nav" hidden><button data-v="home">Beranda</button><button data-v="lat">Latihan Soal</button><button data-v="fix">Perbaiki Soal</button><button data-v="dash">Dashboard</button><button data-v="adm" id="navAdm" hidden>Rekap Admin</button><span id="who"></span><button id="out">Keluar</button></nav></div></header>
 <main id="app"></main>
 <div class="modal" id="modal"><div class="box"><h3 id="mT"></h3><p id="mP"></p><div class="nav"><button class="btn" id="mNo">Kembali</button><button class="btn p" id="mYes">Kumpulkan</button></div></div></div>
 
@@ -246,7 +255,7 @@ const SUB={
  ipas:{name:'IPAS (Sains)',ic:'Sa',packs:[{n:'Paket 1',d:'Try out 1',data:IPAS1,im:'IPAS1'},{n:'Paket 2',d:'Try out 2 (IPAS + IPS)',data:IPAS2,im:'IPAS2'},{n:'Paket 3',d:'Try out 3',data:IPAS3,im:'IPAS3'},{n:'Paket 4',d:'Try out 4',data:IPAS4,im:'IPAS4'},{n:'Paket 5',d:'Try out 5',data:IPAS5,im:'IPAS5'},{n:'Paket 6',d:'Try out 6',data:IPAS6,im:'IPAS6'},{n:'Paket 7',d:'Try out 7',data:IPAS7,im:'IPAS7'},{n:'Paket 8',d:'Try out 8',data:IPAS8,im:'IPAS8'},{n:'Paket 9',d:'Try out 9',data:IPAS9,im:'IPAS9'},{n:'Paket 10',d:'Try out 10',data:IPAS10,im:'IPAS10'},{n:'Paket 11',d:'Try out 11',data:IPAS11,im:'IPAS11'},{n:'Paket 12',d:'Literasi Sains P1',data:IPAS12,im:'IPAS12'},{n:'Paket 13',d:'Literasi Sains P2',data:IPAS13,im:'IPAS13'},{n:'Paket 14',d:'Literasi Sains 16 Nov 2025',data:IPAS14,im:'IPAS14'},{n:'Paket 15',d:'TO IPA KKKS Jetis 1',data:IPAS15,im:'IPAS15'},{n:'Paket 16',d:'TO Sleman Sesi 2 (Feb 2026)',data:IPAS16,im:'IPAS16'},{n:'Paket 17',d:'TO SMP N 1 Godean (April 2026)',data:IPAS17,im:'IPAS17'},{n:'Paket 18',d:'TPM Wilayah Jogja Selatan (Apr 2026)',data:IPAS18,im:'IPAS18'},{n:'Paket 19',d:'TKA UPT Timur Kota Yogyakarta (2026)',data:IPAS19,im:'IPAS19'},{n:'Paket 20',d:'TO 1 Kapanewon Kalasan',data:IPAS20,im:'IPAS20'},{n:'Paket 21',d:'TPM 4 Kota Yogyakarta Paket 1',data:IPAS21,im:'IPAS21'},{n:'Paket 22',d:'TPM 4 Kota Yogyakarta Paket 2',data:IPAS22,im:'IPAS22'},{n:'Paket 23',d:'TPM Korwil Yogya Utara',data:IPAS23,im:'IPAS23'},{n:'Paket 24',d:'TO Muforta (MUPAT)',data:IPAS24,im:'IPAS24'},{n:'Paket 25',d:'Pendalaman Kombel Bantul',data:IPAS25,im:'IPAS25'}]}
 };
 const DUR=75*60;let pk=0,tEnd=0,tick=null;
-const D=()=>SUB[cur].packs[pk].data, PN=()=>SUB[cur].name+' · '+SUB[cur].packs[pk].n;
+let VD=null,MODE='full',UL=null;const D=()=>VD||SUB[cur].packs[pk].data, PN=()=>SUB[cur].name+' · '+SUB[cur].packs[pk].n;
 const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
 function stopT(){if(tick){clearInterval(tick);tick=null}}
 function startT(){stopT();tEnd=Date.now()+DUR*1000;tick=setInterval(()=>{const left=Math.round((tEnd-Date.now())/1000);const el=document.getElementById('timer');if(el){el.textContent='⏱ '+fmt(left);el.classList.toggle('low',left<=300)}if(left<=0){stopT();document.getElementById('modal').classList.remove('show');done=true;result(true)}},1000)}
@@ -283,21 +292,28 @@ const Local={
   async adminData(d){const u=(LS.get('tka-sessions')||{})[d.token],users=LS.get('tka-users')||{};if(!u||users[u].peran!=='admin')return{ok:false,msg:'Akun ini bukan admin.'};
     const list=Object.entries(users).map(([k,x])=>({username:k,nama:x.nama,kelas:x.kelas,sekolah:x.sekolah,peran:x.peran||'siswa',dibuat:x.dibuat}));
     return{ok:true,users:list,results:list.flatMap(x=>(LS.get('tka-res-'+x.username)||[]).map(r=>Object.assign({username:x.username},r)))}},
-  async results(d){const u=(LS.get('tka-sessions')||{})[d.token];if(!u)return{ok:false,msg:'Sesi habis'};return{ok:true,results:LS.get('tka-res-'+u)||[]}}
+  async results(d){const u=(LS.get('tka-sessions')||{})[d.token];if(!u)return{ok:false,msg:'Sesi habis'};return{ok:true,results:LS.get('tka-res-'+u)||[],fixes:LS.get('tka-fix-'+u)||[]}},
+  async saveFix(d){const u=(LS.get('tka-sessions')||{})[d.token];if(!u)return{ok:false,msg:'Sesi habis'};const k='tka-fix-'+u,a=LS.get(k)||[];if(!a.some(f=>f.id===d.fix.id))a.push(d.fix);LS.set(k,a);return{ok:true}}
 };
 async function call(action,data){
   if(!REMOTE)return Local[action](data||{});
   const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action},data||{}))});
   return r.json();
 }
-let SESS=null,RES=[];
+let SESS=null,RES=[],FIX=[];
 async function flushPending(){const p=LS.get('tka-pending-'+SESS.user.username)||[];if(!p.length)return;const left=[];
   for(const r of p){try{const x=await call('saveResult',{token:SESS.token,result:r});if(!x.ok)left.push(r)}catch(e){left.push(r)}}
-  LS.set('tka-pending-'+SESS.user.username,left)}
-async function loadResults(){try{const x=await call('results',{token:SESS.token});if(x.ok)RES=x.results||[]}catch(e){}
+  LS.set('tka-pending-'+SESS.user.username,left);
+  const pf=LS.get('tka-pendfix-'+SESS.user.username)||[],lf=[];
+  for(const f of pf){try{const x=await call('saveFix',{token:SESS.token,fix:f});if(!x.ok)lf.push(f)}catch(e){lf.push(f)}}
+  LS.set('tka-pendfix-'+SESS.user.username,lf)}
+async function loadResults(){try{const x=await call('results',{token:SESS.token});if(x.ok){RES=x.results||[];FIX=x.fixes||[]}}catch(e){}
+  const pf=LS.get('tka-pendfix-'+SESS.user.username)||[];const sf=new Set(FIX.map(f=>f.id));pf.forEach(f=>{if(!sf.has(f.id))FIX.push(f)});
   const p=LS.get('tka-pending-'+SESS.user.username)||[];const seen=new Set(RES.map(r=>r.id));p.forEach(r=>{if(!seen.has(r.id))RES.push(r)});RES.sort((a,b)=>a.ts-b.ts)}
 async function saveResult(r){RES.push(r);let ok=false;try{const x=await call('saveResult',{token:SESS.token,result:r});ok=x.ok}catch(e){}
   if(!ok){const k='tka-pending-'+SESS.user.username,p=LS.get(k)||[];p.push(r);LS.set(k,p)}return ok}
+async function saveFix(f){FIX.push(f);let ok=false;try{const x=await call('saveFix',{token:SESS.token,fix:f});ok=x.ok}catch(e){}
+  if(!ok){const k='tka-pendfix-'+SESS.user.username,p=LS.get(k)||[];p.push(f);LS.set(k,p)}return ok}
 
 /* ================= LAYAR MASUK / DAFTAR ================= */
 function authScreen(mode,msg){
@@ -345,9 +361,10 @@ function home(){
   <div class="menu two">
    <button class="mcard big" id="goL"><span class="ic">✎</span><b>Latihan Soal</b><small>${Object.keys(SUB).length} mapel · ${allPacks()} paket · 75 menit per paket</small><span class="last">${doneP} dari ${allPacks()} paket sudah pernah dikerjakan</span><span class="go">Pilih mapel →</span></button>
    ${SESS.user.peran==='admin'?`<button class="mcard big" id="goA"><span class="ic">☰</span><b>Rekap Admin</b><small>Nilai dan aktivitas semua siswa, filter per kelas, grafik, dan unduh CSV</small><span class="go">Buka rekap →</span></button>`:''}
+   <button class="mcard big" id="goF"><span class="ic" style="background:var(--yel);color:#13233a">↻</span><b>Perbaiki Soal Salah</b><small>Pelajari kunci & pembahasan atau kerjakan ulang soal yang salah, kapan saja</small>${fixLeft()?`<span class="last">${fixLeft()} soal menunggu diperbaiki</span>`:''}<span class="go">Buka →</span></button>
    <button class="mcard big" id="goD"><span class="ic">↗</span><b>Dashboard Kemajuan</b><small>Riwayat latihan, grafik skor, dan mapel yang perlu dikuatkan</small>${n?`<span class="last">Rata-rata ${num(avg)} dari ${n} latihan</span>`:''}<span class="go">Lihat kemajuan →</span></button>
   </div>`;
-  document.getElementById('goL').onclick=latihan;document.getElementById('goD').onclick=()=>dash();const ga=document.getElementById('goA');if(ga)ga.onclick=()=>admin();scrollTo(0,0);
+  document.getElementById('goL').onclick=latihan;document.getElementById('goD').onclick=()=>dash();document.getElementById('goF').onclick=()=>fixes();const ga=document.getElementById('goA');if(ga)ga.onclick=()=>admin();scrollTo(0,0);
 }
 function latihan(){
   cur=null;homeBtn.hidden=true;setNav('lat');ttl.textContent='Latihan Soal';
@@ -368,14 +385,14 @@ function packs(k){cur=k;stopT();done=true;homeBtn.hidden=false;homeBtn.textConte
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>start(k,+b.dataset.p));scrollTo(0,0)}
 function needImg(p,cb){const n=p.im;if(!n||LOADED[n]){cb();return}app.innerHTML='<p class="note" style="text-align:center;padding:40px 0">Memuat gambar soal…</p>';const load=(src,fb)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>{LOADED[n]=1;cb()};sc.onerror=()=>{if(fb)load(fb);else{LOADED[n]=1;cb()}};document.head.appendChild(sc)};load('imgs/'+n+'.js',n+'.js')}
 function start(k,p){needImg(SUB[k].packs[p],()=>start2(k,p))}
-function start2(k,p){cur=k;pk=p;const qs=D().qs;ans=qs.map(blank);idx=0;done=false;filt='all';homeBtn.hidden=false;homeBtn.textContent='← Daftar paket';ttl.textContent=PN();startT();render()}
+function start2(k,p){VD=null;MODE='full';UL=null;cur=k;pk=p;const qs=D().qs;ans=qs.map(blank);idx=0;done=false;filt='all';homeBtn.hidden=false;homeBtn.textContent='← Daftar paket';ttl.textContent=PN();startT();render()}
 
 function passage(q,rv){
   if(!q.p)return '';const P=D().ps[q.p];
   return `<details class="psg"${rv?'':' open'}><summary>Bacaan</summary><div class="passage">${P.img?P.img.map(img).join(''):''}${P.title?`<h4>${P.title}</h4>`:''}${P.html}${P.src?`<p class="src">${P.src}</p>`:''}</div></details>`;
 }
 function body(q,i,a,review){
-  let h=`<div class="qhead"><span class="no">No. ${i+1}</span><span class="tag">${tname[q.t]}</span>${review?resTag(q,a):''}</div>`;
+  let h=`<div class="qhead"><span class="no">No. ${q._no||i+1}</span><span class="tag">${tname[q.t]}</span>${review?resTag(q,a):''}</div>`;
   h+=passage(q,review)+`<div class="ctx">${q.ctx||''}${(q.img||[]).map(img).join('')}</div><p class="q">${q.q}</p>`;
   if(q.t==='mcma')h+=`<div class="hint">Pilih semua jawaban yang benar. Jawaban benar lebih dari satu.</div>`;
   if(q.t==='kat')h+=`<div class="hint">Pilih ${q.cols.join(' / ')} untuk setiap pernyataan.</div>`;
@@ -396,10 +413,10 @@ function body(q,i,a,review){
 
 function render(){
   const qs=D().qs,q=qs[idx],n=qs.length,cnt=qs.filter((q,i)=>answered(q,ans[i])).length;
-  app.innerHTML=`<div class="bar"><span class="t">Soal ${idx+1} dari ${n}</span><span>${cnt}/${n} terjawab</span><span class="timer${(tEnd-Date.now())<=300000?' low':''}" id="timer">⏱ ${fmt(Math.round((tEnd-Date.now())/1000))}</span></div><div class="prog"><i style="width:${cnt/n*100}%"></i></div>
+  app.innerHTML=`<div class="bar"><span class="t">Soal ${idx+1} dari ${n}</span><span>${cnt}/${n} terjawab</span>${MODE==='ulang'?'<span class="timer" style="background:var(--yel);color:#13233a">↻ Latihan ulang · tanpa batas waktu</span>':`<span class="timer${(tEnd-Date.now())<=300000?' low':''}" id="timer">⏱ ${fmt(Math.round((tEnd-Date.now())/1000))}</span>`}</div><div class="prog"><i style="width:${cnt/n*100}%"></i></div>
   <article class="qcard">${body(q,idx,ans[idx],false)}</article>
   <div class="nav"><button class="btn" id="prev" ${idx?'':'disabled'}>← Sebelumnya</button>${idx<n-1?`<button class="btn p" id="next">Berikutnya →</button>`:`<button class="btn y" id="fin">Kumpulkan & lihat skor</button>`}</div>
-  <div class="grid">${qs.map((q,i)=>`<button data-g="${i}" class="${answered(q,ans[i])?'done':''}${i===idx?' cur':''}">${i+1}</button>`).join('')}</div>
+  <div class="grid">${qs.map((q,i)=>`<button data-g="${i}" class="${answered(q,ans[i])?'done':''}${i===idx?' cur':''}">${q._no||i+1}</button>`).join('')}</div>
   ${idx<n-1?`<div class="nav" style="justify-content:flex-end"><button class="btn y" id="fin">Kumpulkan & lihat skor</button></div>`:''}`;
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;
     if(q.t==='pg')ans[idx]=o;else{const s=ans[idx];const k=s.indexOf(o);k<0?s.push(o):s.splice(k,1)}render()});
@@ -424,11 +441,12 @@ function grade(q,a){
 }
 function resTag(q,a){const g=grade(q,a);return g===1?'<span class="res r1">Benar</span>':g?'<span class="res rh">Benar sebagian</span>':'<span class="res r0">'+(answered(q,a)?'Salah':'Tidak dijawab')+'</span>'}
 function result(timeout){
+  if(MODE==='ulang')return resultUlang();
   const used=DUR-Math.max(0,Math.round((tEnd-Date.now())/1000));
   const qs=D().qs,g=qs.map((q,i)=>grade(q,ans[i])),b=g.filter(x=>x===1).length,h=g.filter(x=>x===.5).length,n=qs.length;
   const sc=Math.round(b/n*1000)/10,scs=num(sc);
   const tipe={};qs.forEach((q,i)=>{const t=tipe[q.t]||(tipe[q.t]={n:0,b:0});t.n++;if(g[i]===1)t.b++});
-  const rec={id:rid(),ts:Date.now(),subj:cur,mapel:SUB[cur].name,pack:pk,paket:SUB[cur].packs[pk].n+' – '+SUB[cur].packs[pk].d,skor:sc,benar:b,sebagian:h,n,durasi:used,habis:!!timeout,tipe};
+  const rec={id:rid(),ts:Date.now(),subj:cur,mapel:SUB[cur].name,pack:pk,paket:SUB[cur].packs[pk].n+' – '+SUB[cur].packs[pk].d,skor:sc,benar:b,sebagian:h,n,durasi:used,habis:!!timeout,tipe,jw:JSON.parse(JSON.stringify(ans))};
   const st=document.createElement('p');st.className='saved';st.textContent='Menyimpan hasil ke akunmu…';
   saveResult(rec).then(ok=>{st.textContent=ok?'✓ Hasil tersimpan di akunmu dan masuk ke dashboard.':'Hasil tersimpan sementara di perangkat ini dan akan dikirim ulang saat terhubung.'});
   const C=2*Math.PI*52,msg=sc>=85?'Hebat sekali!':sc>=70?'Bagus, tinggal sedikit lagi.':sc>=50?'Lumayan — pelajari pembahasannya ya.':'Ayo pelajari pembahasan dan coba lagi.';
@@ -439,6 +457,7 @@ function result(timeout){
   <div class="filter"><button data-f="all">Semua pembahasan</button><button data-f="wrong">Hanya yang belum benar</button></div>
   <div class="rv" id="rv"></div>`;
   app.querySelector('.score>div').appendChild(st);
+  if(b<n){const tip=document.createElement('p');tip.className='saved';tip.innerHTML='💡 Soal yang belum benar tersimpan di menu <b>Perbaiki Soal Salah</b>. Kamu bisa mempelajari kuncinya atau mengerjakan ulang kapan saja, misalnya besok.';app.querySelector('.score>div').appendChild(tip)}
   const rv=document.getElementById('rv');
   const draw=()=>{rv.innerHTML=qs.map((q,i)=>filt==='wrong'&&g[i]===1?'':`<article class="qcard" id="r${i}">${body(q,i,ans[i],true)}</article>`).join('')||'<p>Semua soal benar. Mantap!</p>';
     app.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filt))};
@@ -450,6 +469,61 @@ function result(timeout){
   document.getElementById('toD').onclick=()=>dash();
   scrollTo(0,0);
 }
+
+/* ================= PERBAIKI SOAL SALAH ================= */
+const packOf=r=>SUB[r.subj]&&SUB[r.subj].packs[r.pack];
+function wrongInfo(r){const p=packOf(r);if(!p||!Array.isArray(r.jw)||r.jw.length!==p.data.qs.length)return null;
+  const wrong=[];p.data.qs.forEach((q,i)=>{let g=0;try{g=grade(q,r.jw[i])}catch(e){}if(g<1)wrong.push(i)});
+  const fx=FIX.filter(f=>f.rid===r.id),done=new Set();fx.forEach(f=>(f.ok||[]).forEach(i=>done.add(i)));
+  return{wrong,fixed:wrong.filter(i=>done.has(i)),left:wrong.filter(i=>!done.has(i)),tries:fx.length}}
+const fixLeft=()=>RES.reduce((a,r)=>{const w=wrongInfo(r);return a+(w?w.left.length:0)},0);
+let FF={subj:'all',hide:false};
+function fixes(){cur=null;VD=null;MODE='full';done=true;homeBtn.hidden=true;setNav('fix');ttl.textContent='Perbaiki Soal Salah';
+  const all=RES.slice().reverse().map(r=>({r,w:wrongInfo(r)})).filter(x=>x.w&&x.w.wrong.length);
+  const list=all.filter(x=>(FF.subj==='all'||x.r.subj===FF.subj)&&(!FF.hide||x.w.left.length));
+  const old=RES.filter(r=>!Array.isArray(r.jw)).length,left=all.reduce((a,x)=>a+x.w.left.length,0);
+  const card=({r,w})=>`<div class="fcard"><div class="fh"><span class="ic" style="background:${COL[r.subj]};color:#fff">${SUB[r.subj].ic}</span><div><b>${esc(SUB[r.subj].name)} · ${esc(packOf(r).n)}</b><small>${esc(packOf(r).d)} · dikerjakan ${dfull(r.ts)} · skor ${num(r.skor)}</small></div></div>
+    <div class="fst"><span class="s0">✗ ${w.wrong.length} belum benar</span><span class="s1">✓ ${w.fixed.length} sudah diperbaiki</span><span class="${w.left.length?'s2':'s1'}">${w.left.length?`⏳ ${w.left.length} tersisa`:'🎉 Tuntas'}</span>${w.tries?`<span>${w.tries}× latihan ulang</span>`:''}</div>
+    <div class="fnums">${w.wrong.map(i=>`<span class="${w.left.includes(i)?'l':'d'}" title="${w.left.includes(i)?'Belum diperbaiki':'Sudah benar saat latihan ulang'}">${i+1}</span>`).join('')}</div>
+    <div class="nav" style="justify-content:flex-start;margin:4px 0 0"><button class="btn" data-rv="${esc(r.id)}">📖 Pelajari kunci & pembahasan</button><button class="btn y" data-ul="${esc(r.id)}">↻ ${w.left.length?`Kerjakan ulang ${w.left.length} soal`:'Ulangi lagi semua yang dulu salah'}</button></div></div>`;
+  app.innerHTML=`<div class="bar"><span class="t" style="font-size:22px">Perbaiki Soal Salah</span>${left?`<span>${left} soal menunggu diperbaiki</span>`:''}</div>
+  <p class="note" style="margin-top:0">Soal yang belum benar dari setiap latihan tersimpan di sini. Buka kapan saja, misalnya besok atau beberapa jam lagi, untuk <b>mempelajari kunci & pembahasan</b> atau <b>mengerjakan ulang</b> tanpa batas waktu. Soal yang dijawab benar saat latihan ulang ditandai tuntas. Latihan ulang tidak mengubah skor di dashboard.</p>
+  <div class="filter">${[['all','Semua mapel'],...Object.keys(SUB).map(k=>[k,SUB[k].name])].map(([k,l])=>`<button data-fs="${k}" class="${FF.subj===k?'on':''}">${l}</button>`).join('')}<button id="fh" class="${FF.hide?'on':''}">${FF.hide?'✓ ':''}Sembunyikan yang tuntas</button></div>
+  <div class="flist">${list.map(card).join('')||`<p class="note">${all.length?'Tidak ada yang cocok dengan pilihan ini.':'Belum ada soal yang perlu diperbaiki. Kerjakan satu paket dulu di menu Latihan Soal.'}</p>`}</div>
+  ${old?`<p class="note">${old} hasil latihan lama dikerjakan sebelum fitur ini ada, sehingga jawabannya tidak tersimpan dan tidak tampil di sini.</p>`:''}`;
+  app.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{FF.subj=b.dataset.fs;fixes()});
+  document.getElementById('fh').onclick=()=>{FF.hide=!FF.hide;fixes()};
+  const find=id=>RES.find(r=>String(r.id)===id);
+  app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>reviewR(find(b.dataset.rv)));
+  app.querySelectorAll('[data-ul]').forEach(b=>b.onclick=()=>{const r=find(b.dataset.ul),w=wrongInfo(r);startUlang(r,w.left.length?w.left:w.wrong)});
+  scrollTo(0,0)}
+function reviewR(r,show){needImg(packOf(r),()=>{cur=r.subj;pk=r.pack;VD=null;MODE='full';done=true;
+  homeBtn.hidden=false;homeBtn.textContent='← Perbaiki Soal Salah';ttl.textContent=PN();
+  const w=wrongInfo(r),qs=D().qs;show=show||(w.left.length?'left':'all');const ids=show==='left'?w.left:w.wrong;
+  app.innerHTML=`<div class="bar"><span class="t" style="font-size:20px">Kunci & pembahasan · ${esc(PN())}</span><span>${dfull(r.ts)}</span></div>
+  <p class="note" style="margin-top:0">Hijau = kunci jawaban, merah = jawabanmu waktu itu. Baca pembahasannya pelan-pelan, lalu coba kerjakan ulang.</p>
+  <div class="filter"><button data-sh="left" class="${show==='left'?'on':''}">Belum diperbaiki (${w.left.length})</button><button data-sh="all" class="${show==='all'?'on':''}">Semua yang dulu salah (${w.wrong.length})</button></div>
+  <div class="rv">${ids.map(i=>`<article class="qcard">${body(qs[i],i,r.jw[i],true)}${w.fixed.includes(i)?'<p class="saved" style="color:var(--ok)">✓ Sudah kamu jawab benar saat latihan ulang.</p>':''}</article>`).join('')||'<p>Semua soal sudah diperbaiki. Mantap!</p>'}</div>
+  <div class="nav"><button class="btn" id="bk2">← Kembali</button><button class="btn y" id="ul2">↻ Kerjakan ulang ${(w.left.length?w.left:w.wrong).length} soal</button></div>`;
+  app.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>reviewR(r,b.dataset.sh));
+  document.getElementById('bk2').onclick=()=>fixes();
+  document.getElementById('ul2').onclick=()=>startUlang(r,w.left.length?w.left:w.wrong);scrollTo(0,0)})}
+function startUlang(r,ids){needImg(packOf(r),()=>{cur=r.subj;pk=r.pack;VD=null;const base=D();
+  VD={ps:base.ps,qs:ids.map(i=>Object.assign({},base.qs[i],{_no:i+1,_i:i}))};MODE='ulang';UL=r;
+  ans=VD.qs.map(blank);idx=0;done=false;filt='all';stopT();homeBtn.hidden=false;homeBtn.textContent='← Perbaiki Soal Salah';ttl.textContent='Latihan ulang · '+PN();render()})}
+function resultUlang(){
+  const qs=D().qs,g=qs.map((q,i)=>grade(q,ans[i])),okIdx=qs.filter((q,i)=>g[i]===1).map(q=>q._i),b=okIdx.length,n=qs.length,r=UL;
+  saveFix({id:rid(),rid:r.id,ts:Date.now(),ok:okIdx,n});
+  const w=wrongInfo(r);
+  app.innerHTML=`<section class="score"><div><h2>${b===n?'Semua sekarang benar! 🎉':b?'Ada kemajuan, terus semangat!':'Belum benar, yuk pelajari pembahasannya.'}</h2><p>Latihan ulang ${esc(PN())}: <b>${b} dari ${n}</b> soal kini benar.</p>
+  <div class="stats"><span>✓ Benar ${b}</span><span>✗ Masih salah ${n-b}</span><span>⏳ Tersisa di paket ini ${w.left.length}</span></div>
+  <div class="nav" style="justify-content:flex-start">${w.left.length?`<button class="btn y" id="ag">↻ Ulangi ${w.left.length} soal yang masih salah</button>`:''}<button class="btn" id="bf" style="background:#ffffff26;color:#fff">Kembali ke Perbaiki Soal Salah</button></div>
+  <p class="saved">Tidak harus sekarang. Soal yang masih salah tetap tersimpan dan bisa diulang kapan saja.</p></div></section>
+  <div class="grid">${qs.map((q,i)=>`<button data-j="${i}" class="${g[i]===1?'r1':g[i]?'rh':'r0'}">${q._no}</button>`).join('')}</div>
+  <div class="rv">${qs.map((q,i)=>`<article class="qcard" id="r${i}">${body(q,i,ans[i],true)}</article>`).join('')}</div>`;
+  app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>document.getElementById('r'+b.dataset.j).scrollIntoView({behavior:'smooth'}));
+  const ag=document.getElementById('ag');if(ag)ag.onclick=()=>startUlang(r,w.left);
+  document.getElementById('bf').onclick=()=>fixes();MODE='full';scrollTo(0,0)}
 
 /* ================= DASHBOARD ================= */
 const num=x=>String(Math.round(x*10)/10).replace('.',',');
@@ -594,8 +668,8 @@ async function admin(force){
   scrollTo(0,0);
 }
 
-homeBtn.onclick=()=>guard(()=>homeBtn.textContent.includes('paket')?packs(cur):latihan());
-nav.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>guard(()=>({home,lat:latihan,dash:()=>dash(),adm:()=>admin()})[b.dataset.v]()));
+homeBtn.onclick=()=>guard(()=>homeBtn.textContent.includes('Perbaiki')?fixes():homeBtn.textContent.includes('paket')?packs(cur):latihan());
+nav.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>guard(()=>({home,lat:latihan,dash:()=>dash(),fix:()=>fixes(),adm:()=>admin()})[b.dataset.v]()));
 document.getElementById('out').onclick=()=>guard(async()=>{try{await call('logout',{token:SESS.token})}catch(e){}LS.del('tka-sess');SESS=null;RES=[];authScreen('in')});
 boot();
 }
