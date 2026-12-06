@@ -143,6 +143,8 @@ details.psg summary{cursor:pointer;color:var(--blue2);font-weight:600;margin-bot
 .pbar{display:block;height:7px;background:var(--line);border-radius:9px;overflow:hidden}.pbar i{display:block;height:100%}
 .lnk{background:none;border:0;padding:0;color:var(--blue2);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}.srt{cursor:pointer;user-select:none}.srt:hover{color:var(--ink)}.top nav button[hidden]{display:none}
 .saved{font-size:14px;margin-top:10px!important}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#13233a;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}#toast.show{opacity:1;transform:translateX(-50%)}
+.lnk.sm{font-size:13px;font-weight:500}
 .flist{display:grid;gap:14px;margin-top:16px}
 .fcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
 .fcard .fh{display:flex;gap:12px;align-items:center}.fcard .fh small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
@@ -176,7 +178,7 @@ details.psg summary{cursor:pointer;color:var(--blue2);font-weight:600;margin-bot
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><h1 id="ttl">Latihan TKA SD/MI 2026</h1><button class="home" id="homeBtn" hidden>← Daftar mapel</button><nav id="nav" hidden><button data-v="home">Beranda</button><button data-v="lat">Latihan Soal</button><button data-v="fix">Perbaiki Soal</button><button data-v="dash">Dashboard</button><button data-v="adm" id="navAdm" hidden>Rekap Admin</button><span id="who"></span><button id="out">Keluar</button></nav></div></header>
+<header class="top"><div class="in"><h1 id="ttl">Latihan TKA SD/MI 2026</h1><button class="home" id="homeBtn" hidden>← Daftar mapel</button><nav id="nav" hidden><button data-v="home">Beranda</button><button data-v="lat">Latihan Soal</button><button data-v="fix">Perbaiki Soal</button><button data-v="dash">Dashboard</button><button data-v="adm" id="navAdm" hidden>Rekap Admin</button><button data-v="kel" id="navKel" hidden>Kelola Akun</button><span id="who"></span><button id="out">Keluar</button></nav></div></header>
 <main id="app"></main>
 <div class="modal" id="modal"><div class="box"><h3 id="mT"></h3><p id="mP"></p><div class="nav"><button class="btn" id="mNo">Kembali</button><button class="btn p" id="mYes">Kumpulkan</button></div></div></div>
 
@@ -276,23 +278,38 @@ const REMOTE=!!API_URL;
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 const rid=()=>Array.from(crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(16)):[...Array(16)].map(()=>Math.random()*256|0),x=>x.toString(16).padStart(2,'0')).join('');
 const okUser=u=>/^[a-z0-9_.]{3,30}$/.test(u);
+const skey=s=>String(s||'').toUpperCase().replace(/[.,'"()\-]/g,' ').replace(/\bSEKOLAH DASAR\b/g,'SD').replace(/\bMADRASAH IBTIDAIYAH\b/g,'MI').replace(/\bNEGERI\b/g,'N').replace(/\bS\s*D\s*N\b/g,'SDN').replace(/\bSD\s+N\b/g,'SDN').replace(/\bM\s*I\s*N\b/g,'MIN').replace(/\bMI\s+N\b/g,'MIN').replace(/\b0+(\d)/g,'$1').replace(/\s+/g,'');
+const roleOf=(u,x)=>u==='admin'||x.peran==='superadmin'?'superadmin':x.peran==='admin'?'admin':'siswa';
+const isAdm=()=>SESS&&(SESS.user.peran==='admin'||SESS.user.peran==='superadmin'),isSup=()=>SESS&&SESS.user.peran==='superadmin';
 const Local={
   async register(d){const users=LS.get('tka-users')||{};const u=String(d.username||'').toLowerCase().trim();
     if(!okUser(u))return{ok:false,msg:'Nama pengguna 3–30 karakter: huruf kecil, angka, titik, atau garis bawah.'};
     if(users[u])return{ok:false,msg:'Nama pengguna sudah dipakai.'};
-    const salt=rid();users[u]={nama:d.nama,kelas:d.kelas||'',sekolah:d.sekolah||'',salt,hash:await sha(salt+d.password),dibuat:Date.now(),peran:u==='admin'?'admin':'siswa'};LS.set('tka-users',users);
+    const salt=rid();users[u]={nama:d.nama,kelas:d.kelas||'',sekolah:d.sekolah||'',salt,hash:await sha(salt+d.password),dibuat:Date.now(),peran:u==='admin'?'superadmin':'siswa'};LS.set('tka-users',users);
     return Local.login(d)},
   async login(d){const users=LS.get('tka-users')||{};const u=String(d.username||'').toLowerCase().trim(),x=users[u];
     if(!x||x.hash!==await sha(x.salt+d.password))return{ok:false,msg:'Nama pengguna atau kata sandi salah.'};
     const token=rid();const s=LS.get('tka-sessions')||{};s[token]=u;LS.set('tka-sessions',s);
-    return{ok:true,token,user:{username:u,nama:x.nama,kelas:x.kelas,sekolah:x.sekolah,peran:x.peran||'siswa'}}},
-  async me(d){const u=(LS.get('tka-sessions')||{})[d.token];const x=u&&(LS.get('tka-users')||{})[u];return x?{ok:true,user:{username:u,nama:x.nama,kelas:x.kelas,sekolah:x.sekolah,peran:x.peran||'siswa'}}:{ok:false}},
+    return{ok:true,token,user:{username:u,nama:x.nama,kelas:x.kelas,sekolah:x.sekolah,peran:roleOf(u,x)}}},
+  async me(d){const u=(LS.get('tka-sessions')||{})[d.token];const x=u&&(LS.get('tka-users')||{})[u];return x?{ok:true,user:{username:u,nama:x.nama,kelas:x.kelas,sekolah:x.sekolah,peran:roleOf(u,x)}}:{ok:false}},
   async logout(d){const s=LS.get('tka-sessions')||{};delete s[d.token];LS.set('tka-sessions',s);return{ok:true}},
   async saveResult(d){const u=(LS.get('tka-sessions')||{})[d.token];if(!u)return{ok:false,msg:'Sesi habis'};const k='tka-res-'+u,a=LS.get(k)||[];a.push(d.result);LS.set(k,a);return{ok:true}},
-  async adminData(d){const u=(LS.get('tka-sessions')||{})[d.token],users=LS.get('tka-users')||{};if(!u||users[u].peran!=='admin')return{ok:false,msg:'Akun ini bukan admin.'};
-    const list=Object.entries(users).map(([k,x])=>({username:k,nama:x.nama,kelas:x.kelas,sekolah:x.sekolah,peran:x.peran||'siswa',dibuat:x.dibuat}));
-    return{ok:true,users:list,results:list.flatMap(x=>(LS.get('tka-res-'+x.username)||[]).map(r=>Object.assign({username:x.username},r)))}},
+  async adminData(d){const u=(LS.get('tka-sessions')||{})[d.token],users=LS.get('tka-users')||{};const me=u&&users[u],r=me&&roleOf(u,me);if(!me||r==='siswa')return{ok:false,msg:'Akun ini bukan admin.'};
+    const all=r==='superadmin';if(!all&&!skey(me.sekolah))return{ok:false,msg:'Akun admin sekolah ini belum punya nama sekolah. Minta super admin mengisinya.'};
+    const list=Object.entries(users).map(([k,x])=>({username:k,nama:x.nama,kelas:x.kelas,sekolah:x.sekolah,peran:roleOf(k,x),dibuat:x.dibuat})).filter(x=>all||skey(x.sekolah)===skey(me.sekolah));
+    return{ok:true,scope:all?'semua':'sekolah',sekolah:me.sekolah||'',users:list,results:list.flatMap(x=>(LS.get('tka-res-'+x.username)||[]).map(r=>Object.assign({username:x.username},r)))}},
   async results(d){const u=(LS.get('tka-sessions')||{})[d.token];if(!u)return{ok:false,msg:'Sesi habis'};return{ok:true,results:LS.get('tka-res-'+u)||[],fixes:LS.get('tka-fix-'+u)||[]}},
+  async schools(){const g={};Object.values(LS.get('tka-users')||{}).forEach(x=>{const n=String(x.sekolah||'').trim(),k=skey(n);if(!k)return;g[k]=g[k]||{};g[k][n]=(g[k][n]||0)+1});
+    return{ok:true,schools:Object.values(g).map(o=>Object.keys(o).sort((a,b)=>o[b]-o[a])[0]).sort()}},
+  async manage(d){const users=LS.get('tka-users')||{},u=(LS.get('tka-sessions')||{})[d.token],me=u&&users[u],mr=me&&roleOf(u,me);if(!me||mr==='siswa')return{ok:false,msg:'Tidak punya akses.'};
+    const sup=mr==='superadmin',t=String(d.username||'').toLowerCase().trim(),x=users[t],save=()=>{LS.set('tka-users',users);return{ok:true}};
+    if(d.op==='renameSchool'){if(!sup)return{ok:false,msg:'Hanya super admin.'};const ks=new Set((d.from||[]).map(skey));Object.values(users).forEach(y=>{if(ks.has(skey(y.sekolah)))y.sekolah=d.to});return save()}
+    if(!x)return{ok:false,msg:'Akun tidak ditemukan.'};
+    if(d.op==='setRole'){if(!sup)return{ok:false,msg:'Hanya super admin.'};if((t==='admin'||t===u)&&d.peran!=='superadmin')return{ok:false,msg:'Akun ini tidak bisa diturunkan.'};x.peran=d.peran;return save()}
+    if(d.op==='setSchool'){if(!sup)return{ok:false,msg:'Hanya super admin.'};x.sekolah=d.sekolah;return save()}
+    if(d.op==='resetPassword'){if(!sup&&(roleOf(t,x)!=='siswa'||skey(x.sekolah)!==skey(me.sekolah)))return{ok:false,msg:'Admin sekolah hanya bisa mengatur ulang sandi siswa di sekolahnya.'};if(String(d.password||'').length<6)return{ok:false,msg:'Kata sandi baru minimal 6 karakter.'};x.salt=rid();x.hash=await sha(x.salt+d.password);return save()}
+    if(d.op==='deleteUser'){if(!sup)return{ok:false,msg:'Hanya super admin.'};if(t===u||t==='admin')return{ok:false,msg:'Akun ini tidak bisa dihapus.'};delete users[t];return save()}
+    return{ok:false,msg:'Perintah tidak dikenal.'}},
   async saveFix(d){const u=(LS.get('tka-sessions')||{})[d.token];if(!u)return{ok:false,msg:'Sesi habis'};const k='tka-fix-'+u,a=LS.get(k)||[];if(!a.some(f=>f.id===d.fix.id))a.push(d.fix);LS.set(k,a);return{ok:true}}
 };
 async function call(action,data){
@@ -321,12 +338,13 @@ function authScreen(mode,msg){
   const reg=mode==='reg';
   app.innerHTML=`<section class="auth"><div class="aside"><h2>${reg?'Buat akun latihan':'Masuk untuk mulai latihan'}</h2><p>Setiap akun punya catatan kemajuan sendiri: skor tiap paket, grafik perkembangan, dan mapel yang perlu dikuatkan.</p>${REMOTE?'':'<p class="mini">Mode uji coba: akun dan hasil tersimpan di perangkat ini saja. Setelah dihubungkan ke Google Apps Script, akun tersimpan di Google Sheets dan bisa dibuka dari perangkat mana pun.</p>'}</div>
   <form class="aform" id="af" autocomplete="on"><div class="tabs"><button type="button" class="${reg?'':'on'}" data-m="in">Masuk</button><button type="button" class="${reg?'on':''}" data-m="reg">Daftar</button></div>
-  ${reg?`<label>Nama lengkap<input name="nama" required maxlength="60" autocomplete="name"></label><div class="two"><label>Kelas<input name="kelas" maxlength="10" placeholder="6A"></label><label>Sekolah<input name="sekolah" maxlength="60"></label></div>`:''}
+  ${reg?`<label>Nama lengkap<input name="nama" required maxlength="60" autocomplete="name"></label><div class="two"><label>Kelas<input name="kelas" maxlength="10" placeholder="6A"></label><label>Sekolah<input name="sekolah" maxlength="60" list="dlSek" placeholder="ketik lalu pilih" autocomplete="off"><datalist id="dlSek"></datalist></label></div><p class="mini" style="margin:-4px 0 4px;color:var(--mute)">Kalau nama sekolahmu muncul di daftar saran, pilih dari daftar itu supaya sama dengan teman satu sekolah.</p>`:''}
   <label>Nama pengguna<input name="username" required maxlength="30" autocomplete="username" autocapitalize="none" placeholder="contoh: rina.6a"></label>
   <label>Kata sandi<input name="password" type="password" required minlength="6" autocomplete="${reg?'new-password':'current-password'}"></label>
   ${reg?'<label>Ulangi kata sandi<input name="password2" type="password" required minlength="6" autocomplete="new-password"></label>':''}
   <p class="err" id="aerr">${msg?esc(msg):''}</p><button class="btn p" type="submit" id="asub">${reg?'Daftar & masuk':'Masuk'}</button></form></section>`;
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>authScreen(b.dataset.m));
+  if(reg)call('schools',{}).then(x=>{const dl=document.getElementById('dlSek');if(dl&&x&&x.ok)dl.innerHTML=(x.schools||[]).map(n=>`<option value="${esc(n)}">`).join('')}).catch(()=>{});
   document.getElementById('af').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const er=document.getElementById('aerr'),sb=document.getElementById('asub');
     f.username=String(f.username||'').toLowerCase().trim();
     if(reg&&f.password!==f.password2){er.textContent='Kata sandi dan ulangannya tidak sama.';return}
@@ -338,7 +356,7 @@ function authScreen(mode,msg){
   scrollTo(0,0);
 }
 async function enter(){app.innerHTML='<p class="note" style="text-align:center;padding:40px 0">Memuat data akun…</p>';
-  await flushPending();await loadResults();nav.hidden=false;who.textContent=SESS.user.nama;document.getElementById('navAdm').hidden=SESS.user.peran!=='admin';ADM=null;home()}
+  await flushPending();await loadResults();nav.hidden=false;who.textContent=SESS.user.nama;const na=document.getElementById('navAdm');na.hidden=!isAdm();na.textContent=isSup()?'Rekap Admin':'Rekap Sekolah';document.getElementById('navKel').hidden=!isSup();ADM=null;if(location.hash==='#kelola'&&isSup())kelola();else if(location.hash==='#rekap'&&isAdm())admin();else home()}
 async function boot(){const s=LS.get('tka-sess');if(!s){authScreen('in');return}
   app.innerHTML='<p class="note" style="text-align:center;padding:40px 0">Memeriksa sesi…</p>';
   try{const x=await call('me',{token:s.token});if(x.ok){SESS={token:s.token,user:x.user};await enter();return}}catch(e){SESS=s;await enter();return}
@@ -360,11 +378,12 @@ function home(){
   <svg viewBox="0 0 300 220" aria-hidden="true"><rect x="40" y="20" width="190" height="190" rx="14" fill="#fff"/><rect x="60" y="44" width="110" height="10" rx="5" fill="#cfdcec"/>${[0,1,2,3,4].map(r=>[0,1,2,3].map(c=>`<circle cx="${78+c*34}" cy="${84+r*24}" r="9" fill="${(r+c*2)%4===1?'#0d4f8b':'none'}" stroke="#0d4f8b" stroke-width="2"/>`).join('')).join('')}<rect x="196" y="120" width="18" height="110" rx="4" transform="rotate(35 205 175)" fill="#ffc72c"/></svg></section>
   <div class="menu two">
    <button class="mcard big" id="goL"><span class="ic">✎</span><b>Latihan Soal</b><small>${Object.keys(SUB).length} mapel · ${allPacks()} paket · 75 menit per paket</small><span class="last">${doneP} dari ${allPacks()} paket sudah pernah dikerjakan</span><span class="go">Pilih mapel →</span></button>
-   ${SESS.user.peran==='admin'?`<button class="mcard big" id="goA"><span class="ic">☰</span><b>Rekap Admin</b><small>Nilai dan aktivitas semua siswa, filter per kelas, grafik, dan unduh CSV</small><span class="go">Buka rekap →</span></button>`:''}
+   ${isAdm()?`<button class="mcard big" id="goA"><span class="ic">☰</span><b>${isSup()?'Rekap Admin':'Rekap Sekolah'}</b><small>${isSup()?'Nilai dan aktivitas semua siswa dari semua sekolah':'Nilai dan aktivitas siswa '+esc(SESS.user.sekolah||'sekolahmu')}, filter per kelas, grafik, dan unduh CSV</small><span class="go">Buka rekap →</span></button>`:''}
+   ${isSup()?`<button class="mcard big" id="goK"><span class="ic">⚙</span><b>Kelola Akun</b><small>Atur peran akun (siswa, admin sekolah, super admin), rapikan nama sekolah, reset sandi, hapus akun</small><span class="go">Buka kelola →</span></button>`:''}
    <button class="mcard big" id="goF"><span class="ic" style="background:var(--yel);color:#13233a">↻</span><b>Perbaiki Soal Salah</b><small>Pelajari kunci & pembahasan atau kerjakan ulang soal yang salah, kapan saja</small>${fixLeft()?`<span class="last">${fixLeft()} soal menunggu diperbaiki</span>`:''}<span class="go">Buka →</span></button>
    <button class="mcard big" id="goD"><span class="ic">↗</span><b>Dashboard Kemajuan</b><small>Riwayat latihan, grafik skor, dan mapel yang perlu dikuatkan</small>${n?`<span class="last">Rata-rata ${num(avg)} dari ${n} latihan</span>`:''}<span class="go">Lihat kemajuan →</span></button>
   </div>`;
-  document.getElementById('goL').onclick=latihan;document.getElementById('goD').onclick=()=>dash();document.getElementById('goF').onclick=()=>fixes();const ga=document.getElementById('goA');if(ga)ga.onclick=()=>admin();scrollTo(0,0);
+  document.getElementById('goL').onclick=latihan;document.getElementById('goD').onclick=()=>dash();document.getElementById('goF').onclick=()=>fixes();const ga=document.getElementById('goA');if(ga)ga.onclick=()=>admin();const gk=document.getElementById('goK');if(gk)gk.onclick=()=>kelola();scrollTo(0,0);
 }
 function latihan(){
   cur=null;homeBtn.hidden=true;setNav('lat');ttl.textContent='Latihan Soal';
@@ -469,6 +488,67 @@ function result(timeout){
   document.getElementById('toD').onclick=()=>dash();
   scrollTo(0,0);
 }
+
+/* ================= KELOLA AKUN (SUPER ADMIN) ================= */
+function askText(title,label,ph,okLabel){return new Promise(res=>{const m=document.getElementById('modal'),y=document.getElementById('mYes'),no=document.getElementById('mNo'),old=y.textContent;
+  document.getElementById('mT').textContent=title;document.getElementById('mP').innerHTML=`${label}<input id="mIn" style="display:block;width:100%;margin-top:10px;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)" placeholder="${esc(ph||'')}">`;
+  y.textContent=okLabel||'Simpan';m.classList.add('show');const inp=document.getElementById('mIn');setTimeout(()=>inp.focus(),50);
+  const close=v=>{m.classList.remove('show');y.textContent=old;res(v)};no.onclick=()=>close(null);y.onclick=()=>close(inp.value.trim());inp.onkeydown=e=>{if(e.key==='Enter')close(inp.value.trim())}})}
+function askYes(title,text,okLabel){return new Promise(res=>{const m=document.getElementById('modal'),y=document.getElementById('mYes'),old=y.textContent;
+  document.getElementById('mT').textContent=title;document.getElementById('mP').textContent=text;y.textContent=okLabel||'Ya';m.classList.add('show');
+  document.getElementById('mNo').onclick=()=>{m.classList.remove('show');y.textContent=old;res(false)};y.onclick=()=>{m.classList.remove('show');y.textContent=old;res(true)}})}
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.className='show';clearTimeout(e._t);e._t=setTimeout(()=>e.className='',2600)}
+async function mg(data,okMsg){try{const x=await call('manage',Object.assign({token:SESS.token},data));if(!x.ok){toast('Gagal: '+(x.msg||'coba lagi'));return false}if(okMsg)toast(okMsg);return x}catch(e){toast('Tidak bisa terhubung ke server.');return false}}
+async function resetPw(u){const p=await askText('Atur ulang kata sandi','Kata sandi baru untuk <b>@'+esc(u)+'</b> (minimal 6 karakter). Sampaikan sandi ini ke pemilik akun.','contoh: belajar123','Atur ulang');
+  if(p==null)return;if(p.length<6){toast('Kata sandi minimal 6 karakter.');return}await mg({op:'resetPassword',username:u,password:p},'Kata sandi @'+u+' sudah diganti.')}
+const RL={siswa:'Siswa',admin:'Admin sekolah',superadmin:'Super admin'};
+let KF={tab:'akun',q:'',peran:'all',sek:'all',pick:[]};
+async function kelola(force){
+  cur=null;homeBtn.hidden=true;setNav('kel');ttl.textContent='Kelola Akun';
+  if(!isSup()){app.innerHTML='<div class="empty"><b>Halaman ini khusus super admin.</b></div>';return}
+  if(!ADM||force||ADM.scope!=='semua'){app.innerHTML='<p class="note" style="text-align:center;padding:40px 0">Mengambil data akun…</p>';
+    try{const x=await call('adminData',{token:SESS.token});if(!x.ok){app.innerHTML=`<div class="empty"><b>Tidak bisa membuka.</b><p>${esc(x.msg||'')}</p></div>`;return}ADM=x}
+    catch(e){app.innerHTML='<div class="empty"><b>Tidak bisa terhubung ke server.</b></div>';return}}
+  const U=ADM.users,cnt=p=>U.filter(u=>u.peran===p).length;
+  const groups={};U.forEach(u=>{const k=skey(u.sekolah)||'—';(groups[k]=groups[k]||{k,names:{},users:[]});groups[k].names[u.sekolah||'(kosong)']=(groups[k].names[u.sekolah||'(kosong)']||0)+1;groups[k].users.push(u)});
+  const G=Object.values(groups).map(g=>Object.assign(g,{main:Object.keys(g.names).sort((a,b)=>g.names[b]-g.names[a])[0]})).sort((a,b)=>a.main.localeCompare(b.main));
+  const head=`<div class="dhead"><div><h2>Kelola Akun</h2><p class="mute">${U.length} akun · ${cnt('siswa')} siswa · ${cnt('admin')} admin sekolah · ${cnt('superadmin')} super admin · ${G.filter(g=>g.k!=='—').length} sekolah</p></div><div class="fil"><button class="btn sm" id="krf">Muat ulang</button></div></div>
+  <div class="filter" style="margin-top:0"><button data-kt="akun" class="${KF.tab==='akun'?'on':''}">Akun & peran</button><button data-kt="sek" class="${KF.tab==='sek'?'on':''}">Daftar sekolah</button></div>`;
+  const inp=`font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px`;
+  if(KF.tab==='akun'){
+    const L2=U.filter(u=>(KF.peran==='all'||u.peran===KF.peran)&&(KF.sek==='all'||(skey(u.sekolah)||'—')===KF.sek)&&(!KF.q||(u.nama+' '+u.username).toLowerCase().includes(KF.q.toLowerCase()))).sort((a,b)=>String(a.nama).localeCompare(String(b.nama)));
+    app.innerHTML=head+`<section class="panel"><p class="mute" style="margin:0 0 10px;font-size:14px"><b>Siswa</b> hanya mengerjakan latihan. <b>Admin sekolah</b> melihat rekap dan bisa mereset sandi siswa di sekolahnya sendiri. <b>Super admin</b> melihat semua sekolah dan membuka halaman ini. Peran baru berlaku setelah akun itu memuat ulang aplikasi.</p>
+    <div class="fil" style="margin-bottom:12px"><input id="kq" placeholder="Cari nama / username…" value="${esc(KF.q)}" style="${inp}">
+    <select id="kp" style="${inp}">${[['all','Semua peran'],['siswa','Siswa'],['admin','Admin sekolah'],['superadmin','Super admin']].map(([a,b])=>`<option value="${a}"${a===KF.peran?' selected':''}>${b}</option>`).join('')}</select>
+    <select id="ks" style="${inp}"><option value="all">Semua sekolah</option>${G.map(g=>`<option value="${esc(g.k)}"${g.k===KF.sek?' selected':''}>${esc(g.k==='—'?'(sekolah kosong)':g.main)} (${g.users.length})</option>`).join('')}</select></div>
+    <div class="tw"><table class="hist adm"><thead><tr><th>Nama</th><th>Kelas</th><th>Sekolah</th><th>Peran</th><th>Aksi</th></tr></thead><tbody>
+    ${L2.map(u=>`<tr><td><b>${esc(u.nama)}</b><br><small class="mute">@${esc(u.username)}</small></td><td>${esc(u.kelas||'–')}</td>
+      <td>${esc(u.sekolah||'–')} <button class="lnk sm" data-es="${esc(u.username)}">✎ ubah</button></td>
+      <td><select data-pr="${esc(u.username)}" style="${inp};min-height:38px;padding:6px 10px">${Object.keys(RL).map(p=>`<option value="${p}"${u.peran===p?' selected':''}>${RL[p]}</option>`).join('')}</select></td>
+      <td><button class="lnk sm" data-rp="${esc(u.username)}">🔑 reset sandi</button>${u.username===SESS.user.username?'':` <button class="lnk sm" data-del="${esc(u.username)}" style="color:var(--no)">🗑 hapus</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Tidak ada akun pada filter ini.</td></tr>'}</tbody></table></div></section>`;
+    const kq=document.getElementById('kq');kq.onchange=()=>{KF.q=kq.value.trim();kelola()};kq.onkeydown=e=>{if(e.key==='Enter'){KF.q=kq.value.trim();kelola()}};
+    document.getElementById('kp').onchange=e=>{KF.peran=e.target.value;kelola()};document.getElementById('ks').onchange=e=>{KF.sek=e.target.value;kelola()};
+    app.querySelectorAll('[data-pr]').forEach(s=>s.onchange=async()=>{const u=s.dataset.pr,p=s.value,usr=U.find(x=>x.username===u);
+      if(p==='admin'&&!skey(usr.sekolah)){toast('Isi dulu nama sekolah akun ini sebelum dijadikan admin sekolah.');s.value=usr.peran;return}
+      if(await mg({op:'setRole',username:u,peran:p},'@'+u+' sekarang '+RL[p]+'.')){usr.peran=p;kelola()}else s.value=usr.peran});
+    app.querySelectorAll('[data-es]').forEach(b=>b.onclick=async()=>{const u=b.dataset.es,usr=U.find(x=>x.username===u);const n=await askText('Ubah sekolah','Nama sekolah untuk <b>'+esc(usr.nama)+'</b>:',usr.sekolah||'');
+      if(n==null||!n)return;if(await mg({op:'setSchool',username:u,sekolah:n},'Sekolah diperbarui.')){usr.sekolah=n;kelola()}});
+    app.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>resetPw(b.dataset.rp));
+    app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const u=b.dataset.del;if(!await askYes('Hapus akun @'+u+'?','Akun tidak bisa masuk lagi. Riwayat nilainya tetap tersimpan di Google Sheets.','Hapus'))return;
+      if(await mg({op:'deleteUser',username:u},'Akun @'+u+' dihapus.')){ADM.users=U.filter(x=>x.username!==u);kelola()}});
+  }else{
+    KF.pick=KF.pick.filter(k=>groups[k]);
+    app.innerHTML=head+`<section class="panel"><p class="mute" style="margin:0 0 10px;font-size:14px">Ejaan yang mirip seperti <i>SD Negeri 01 Sleman</i>, <i>SDN 1 sleman</i>, dan <i>S.D.N. 1 Sleman</i> otomatis dianggap <b>satu sekolah</b>. Kalau masih ada yang terpisah karena salah ketik (misalnya <i>SDN 1 Slemn</i>), centang sekolah-sekolahnya lalu klik <b>Gabungkan</b>.</p>
+    <div class="fil" style="margin-bottom:12px"><button class="btn y sm" id="kg" ${KF.pick.length?'':'disabled'}>Gabungkan / ubah nama (${KF.pick.length} dipilih)</button></div>
+    <div class="tw"><table class="hist adm"><thead><tr><th></th><th>Sekolah</th><th>Ejaan yang tercatat</th><th>Siswa</th><th>Admin sekolah</th></tr></thead><tbody>
+    ${G.filter(g=>g.k!=='—').map(g=>`<tr><td><input type="checkbox" data-pk="${esc(g.k)}" ${KF.pick.includes(g.k)?'checked':''} style="width:20px;height:20px"></td><td><b>${esc(g.main)}</b></td><td>${Object.entries(g.names).map(([n,c])=>`${esc(n)} <small class="mute">(${c})</small>`).join('<br>')}</td><td>${g.users.filter(u=>u.peran==='siswa').length}</td><td>${g.users.filter(u=>u.peran==='admin').map(u=>esc(u.nama)).join(', ')||'<span class="mute">belum ada</span>'}</td></tr>`).join('')}
+    ${groups['—']?`<tr><td></td><td class="mute">(sekolah kosong)</td><td></td><td>${groups['—'].users.length}</td><td></td></tr>`:''}</tbody></table></div></section>`;
+    app.querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const k=c.dataset.pk;KF.pick=c.checked?[...KF.pick,k]:KF.pick.filter(x=>x!==k);kelola()});
+    document.getElementById('kg').onclick=async()=>{const sel=G.filter(g=>KF.pick.includes(g.k));const n=await askText('Gabungkan sekolah','Semua akun dari <b>'+sel.map(g=>esc(g.main)).join('</b>, <b>')+'</b> akan memakai nama sekolah baru:',sel[0].main,'Gabungkan');
+      if(n==null||!n)return;const from=sel.flatMap(g=>Object.keys(g.names));if(await mg({op:'renameSchool',from,to:n},'Nama sekolah disatukan.')){U.forEach(u=>{if(KF.pick.includes(skey(u.sekolah)||'—'))u.sekolah=n});KF.pick=[];kelola()}};
+  }
+  app.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{KF.tab=b.dataset.kt;kelola()});
+  document.getElementById('krf').onclick=()=>kelola(true);scrollTo(0,0)}
 
 /* ================= PERBAIKI SOAL SALAH ================= */
 const packOf=r=>SUB[r.subj]&&SUB[r.subj].packs[r.pack];
@@ -611,11 +691,11 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 /* ================= REKAP ADMIN ================= */
 let ADM=null,AF={kelas:'all',sekolah:'all',subj:'all',range:'all',q:'',sort:'nama',dir:1};
 async function admin(force){
-  cur=null;homeBtn.hidden=true;setNav('adm');ttl.textContent='Rekap Admin';
+  cur=null;homeBtn.hidden=true;setNav('adm');ttl.textContent=isSup()?'Rekap Admin':'Rekap Sekolah';
   if(!ADM||force){app.innerHTML='<p class="note" style="text-align:center;padding:40px 0">Mengambil data semua siswa…</p>';
     try{const x=await call('adminData',{token:SESS.token});if(!x.ok){app.innerHTML=`<div class="empty"><b>Tidak bisa membuka rekap.</b><p>${esc(x.msg||'Akun ini bukan admin.')}</p></div>`;return}ADM=x}
     catch(e){app.innerHTML='<div class="empty"><b>Tidak bisa terhubung ke server.</b><p>Periksa koneksi lalu coba lagi.</p></div>';return}}
-  const users=ADM.users.filter(u=>u.peran!=='admin'),now=Date.now(),lim=AF.range==='7'?7:AF.range==='30'?30:null;
+  const users=ADM.users.filter(u=>u.peran==='siswa'),now=Date.now(),lim=AF.range==='7'?7:AF.range==='30'?30:null;
   const uniq=f=>[...new Set(users.map(f).filter(Boolean))].sort();
   const uOk=u=>(AF.kelas==='all'||String(u.kelas)===AF.kelas)&&(AF.sekolah==='all'||u.sekolah===AF.sekolah)&&(!AF.q||(u.nama+' '+u.username).toLowerCase().includes(AF.q.toLowerCase()));
   const US=users.filter(uOk),names=new Set(US.map(u=>u.username));
@@ -632,15 +712,15 @@ async function admin(force){
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
   const th=(k,l)=>`<th data-s="${k}" class="srt">${l}${AF.sort===k?(AF.dir>0?' ▲':' ▼'):''}</th>`;
   const sc=v=>v==null?'<span class="mute">–</span>':`<b style="color:${v>=75?'var(--ok)':v>=50?'inherit':'var(--no)'}">${num(v)}</b>`;
-  app.innerHTML=`<div class="dhead"><div><h2>Rekap semua siswa</h2><p class="mute">${users.length} akun siswa terdaftar · data diambil ${dfull(now)}</p></div><div class="fil"><button class="btn sm" id="rf">Muat ulang</button></div></div>
+  app.innerHTML=`<div class="dhead"><div><h2>${ADM.scope==='sekolah'?'Rekap siswa '+esc(ADM.sekolah):'Rekap semua siswa'}</h2><p class="mute">${users.length} akun siswa terdaftar${ADM.scope==='sekolah'?' di sekolah ini':''} · data diambil ${dfull(now)}</p></div><div class="fil"><button class="btn sm" id="rf">Muat ulang</button></div></div>
   <div class="fil" style="margin-bottom:14px"><input id="fq" placeholder="Cari nama…" value="${esc(AF.q)}" style="font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px">
-   ${sel('fk',[['all','Semua kelas'],...kelasList.map(k=>[k,'Kelas '+k])],AF.kelas)}${sel('fs',[['all','Semua sekolah'],...uniq(u=>u.sekolah).map(s=>[s,s])],AF.sekolah)}
+   ${sel('fk',[['all','Semua kelas'],...kelasList.map(k=>[k,'Kelas '+k])],AF.kelas)}${ADM.scope==='sekolah'?'':sel('fs',[['all','Semua sekolah'],...uniq(u=>u.sekolah).map(s=>[s,s])],AF.sekolah)}
    ${sel('fm',[['all','Semua mapel'],...Object.keys(SUB).map(k=>[k,SUB[k].name])],AF.subj)}${sel('fr',[['all','Semua waktu'],['30','30 hari terakhir'],['7','7 hari terakhir']],AF.range)}</div>
   <div class="tiles"><div><small>Siswa (sesuai filter)</small><b>${US.length}</b></div><div><small>Siswa aktif</small><b>${active}</b></div><div><small>Total latihan</small><b>${rs.length}</b></div><div><small>Rata-rata skor</small><b>${avg==null?'–':num(avg)}</b></div></div>
   <section class="panel"><div class="ph"><h3>Rekap per siswa</h3><div class="fil"><button class="btn sm" id="c1">Unduh CSV rekap</button><button class="btn sm" id="c2">Unduh CSV semua hasil</button></div></div>
    <p class="mute" style="margin:0 0 6px;font-size:14px">Klik judul kolom untuk mengurutkan. Klik nama siswa untuk melihat dashboard lengkapnya.</p>
    <div class="tw"><table class="hist adm"><thead><tr>${th('nama','Nama')}${th('kelas','Kelas')}${th('n','Latihan')}${th('avg','Rata-rata')}${th('best','Terbaik')}${Object.keys(SUB).map(k=>th(k,({mtk:'MTK',bin:'B. Indo',ipas:'IPAS'})[k])).join('')}${th('last','Terakhir aktif')}</tr></thead>
-   <tbody>${rows.map(r=>`<tr><td><button class="lnk" data-u="${esc(r.u.username)}">${esc(r.u.nama)}</button><br><small class="mute">@${esc(r.u.username)}${r.u.sekolah?' · '+esc(r.u.sekolah):''}</small></td><td>${esc(r.u.kelas||'–')}</td><td>${r.n}</td><td>${sc(r.avg)}</td><td>${sc(r.best)}</td>${Object.keys(SUB).map(k=>`<td>${sc(r.m[k])}</td>`).join('')}<td>${r.last?dfull(r.last):'<span class="mute">belum pernah</span>'}</td></tr>`).join('')||'<tr><td colspan="9" class="mute">Tidak ada siswa pada filter ini.</td></tr>'}</tbody></table></div></section>
+   <tbody>${rows.map(r=>`<tr><td><button class="lnk" data-u="${esc(r.u.username)}">${esc(r.u.nama)}</button><br><small class="mute">@${esc(r.u.username)}${r.u.sekolah&&ADM.scope!=='sekolah'?' · '+esc(r.u.sekolah):''}</small> <button class="lnk sm" data-rp="${esc(r.u.username)}" title="Atur ulang kata sandi siswa ini">🔑 reset sandi</button></td><td>${esc(r.u.kelas||'–')}</td><td>${r.n}</td><td>${sc(r.avg)}</td><td>${sc(r.best)}</td>${Object.keys(SUB).map(k=>`<td>${sc(r.m[k])}</td>`).join('')}<td>${r.last?dfull(r.last):'<span class="mute">belum pernah</span>'}</td></tr>`).join('')||'<tr><td colspan="9" class="mute">Tidak ada siswa pada filter ini.</td></tr>'}</tbody></table></div></section>
   <section class="panel"><div class="ph"><h3>Grafik rekap</h3><div class="fil">${sel('gk',[['kelas','Rata-rata skor per kelas'],['mapel','Rata-rata skor per mapel'],['paket','Rata-rata skor per paket'],['aktif','Jumlah latihan per minggu']],AF.g||'mapel')}</div></div><div id="achart"></div></section>
   <section class="panel"><div class="ph"><h3>Paket yang paling sulit</h3></div><div class="tw"><table class="hist"><thead><tr><th>Mapel</th><th>Paket</th><th>Dikerjakan</th><th>Siswa</th><th>Rata-rata</th></tr></thead><tbody>${packStats.slice(0,12).map(p=>`<tr><td><span class="dotc" style="background:${COL[p.k]}"></span>${SUB[p.k].name}</td><td>${esc(p.p.n+' – '+p.p.d)}</td><td>${p.n}×</td><td>${p.u}</td><td>${sc(p.avg)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Belum ada data.</td></tr>'}</tbody></table></div></section>`;
   const drawA=()=>{const g=AF.g||'mapel',box=document.getElementById('achart');let c;
@@ -653,7 +733,8 @@ async function admin(force){
     let svg=svgChart(c);if(c.colors){let i=0;svg=svg.replace(/(<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" rx="3" fill=")[^"]+"/g,(m,p)=>p+(c.colors[i++]||'#2f7fd1')+'"')}box.innerHTML=svg};
   drawA();
   const set=(k,v)=>{AF[k]=v;admin()};
-  document.getElementById('fk').onchange=e=>set('kelas',e.target.value);document.getElementById('fs').onchange=e=>set('sekolah',e.target.value);
+  document.getElementById('fk').onchange=e=>set('kelas',e.target.value);const fsx=document.getElementById('fs');if(fsx)fsx.onchange=e=>set('sekolah',e.target.value);
+  app.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>resetPw(b.dataset.rp));
   document.getElementById('fm').onchange=e=>set('subj',e.target.value);document.getElementById('fr').onchange=e=>set('range',e.target.value);
   const fq=document.getElementById('fq');fq.onchange=e=>set('q',e.target.value.trim());fq.onkeydown=e=>{if(e.key==='Enter')set('q',fq.value.trim())};
   document.getElementById('gk').onchange=e=>{AF.g=e.target.value;drawA()};
@@ -669,7 +750,7 @@ async function admin(force){
 }
 
 homeBtn.onclick=()=>guard(()=>homeBtn.textContent.includes('Perbaiki')?fixes():homeBtn.textContent.includes('paket')?packs(cur):latihan());
-nav.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>guard(()=>({home,lat:latihan,dash:()=>dash(),fix:()=>fixes(),adm:()=>admin()})[b.dataset.v]()));
+nav.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>guard(()=>({home,lat:latihan,dash:()=>dash(),fix:()=>fixes(),adm:()=>admin(),kel:()=>kelola()})[b.dataset.v]()));
 document.getElementById('out').onclick=()=>guard(async()=>{try{await call('logout',{token:SESS.token})}catch(e){}LS.del('tka-sess');SESS=null;RES=[];authScreen('in')});
 boot();
 }
